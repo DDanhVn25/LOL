@@ -1,44 +1,22 @@
-#!name=💛 Nguyễn Ngọc Anh Tú 🌸 • Locket Gold Only (Shadowrocket)
-#!desc=Chỉ giữ cấu hình cần thiết cho Locket Gold (Firebase Remote Config + RevenueCat + ép TCP/xoá cache header).
+#!name=💛 Nguyễn Ngọc Anh Tú 🌸 • Locket Gold Server Config
+#!desc=Cấu hình Locket Gold (Remote Config + RevenueCat + AI Filter/Khung + Captions + Chặn QUIC).
 #!version=3.2.6-locket
-#!date=2026-10-30
 #!author=Nguyễn Ngọc Anh Tú (z3rokaze)
 #!homepage=https://github.com/K4Z3X0R/NguyenNgocAnhTu
-#!icon=https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/VIP.png
-#!system=ios
-#!category=🌸 Anh Tú Premium
 
 [General]
 bypass-system = true
 udp-policy-not-supported-behaviour = DIRECT
-always-real-ip = %APPEND% *.local, *.lan, captive.apple.com, time.apple.com, *.pool.ntp.org
-skip-proxy = %APPEND% 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 169.254.0.0/16, 17.0.0.0/8, fe80::/10, fc00::/7, localhost, *.local, *.lan, *.internal, *.home.arpa, captive.apple.com, *.ls.apple.com, *.push.apple.com, *.ess.apple.com
-tun-excluded-routes = %APPEND% 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.0.0.0/24, 192.0.2.0/24, 192.88.99.0/24, 192.168.0.0/16, 198.51.100.0/24, 203.0.113.0/24, 224.0.0.0/4, 255.255.255.255/32, 239.255.255.250/32, ::1/128, fc00::/7, fe80::/10, ff00::/8
-force-http-engine-hosts = %APPEND% api.revenuecat.com:443, api.rc-backup.com:443, firebaseremoteconfig.googleapis.com:443
+force-http-engine-hosts = %APPEND% api.revenuecat.com:443, api.rc-backup.com:443, firebaseremoteconfig.googleapis.com:443, api.locketcamera.com:443
 
 [Rule]
-# === ĐĂNG NHẬP GOOGLE / FIREBASE DIRECT ===
-DOMAIN,accounts.google.com,DIRECT
-DOMAIN,oauth2.googleapis.com,DIRECT
-DOMAIN,passkeys.google.com,DIRECT
-DOMAIN,identitytoolkit.googleapis.com,DIRECT
-DOMAIN,securetoken.googleapis.com,DIRECT
-
-# === CHẶN QUIC ĐỂ ÉP TCP CHO MITM BẮT 100% ===
-AND,((DOMAIN,firebaseremoteconfig.googleapis.com), (PROTOCOL,UDP)),REJECT
-AND,((DOMAIN,api.revenuecat.com), (PROTOCOL,UDP)),REJECT
-AND,((DOMAIN,api.rc-backup.com), (PROTOCOL,UDP)),REJECT
-
-# === CHẶN SENTRY TELEMETRY ===
-DOMAIN-SUFFIX,sentry.io,REJECT
-DOMAIN-SUFFIX,ingest.sentry.io,REJECT
-
-# === TỐI ƯU NỘI ĐỊA VN ===
-IP-CIDR,0.0.0.0/32,REJECT,no-resolve
-GEOIP,VN,DIRECT
+AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,us-central1-locket-4252a.cloudfunctions.net),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,api.rc-backup.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
 [Header Rewrite]
-# === XÓA CACHE HEADER FIREBASE REMOTE CONFIG ===
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-None-Match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del If-Modified-Since
@@ -46,31 +24,27 @@ GEOIP,VN,DIRECT
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del x-goog-if-none-match
 ^https?:\/\/firebaseremoteconfig\.googleapis\.com\/.+ header-del X-Goog-If-None-Match
 
-# === XÓA ETAG REVENUECAT ===
-^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del X-RevenueCat-ETag
-^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del x-revenuecat-etag
-^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del If-None-Match
-^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del If-Modified-Since
-^https?:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del X-RevenueCat-ETag
-^https?:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del x-revenuecat-etag
-^https?:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del If-None-Match
-^https?:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers(\/.*)?\/?) header-del If-Modified-Since
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers(\/.*)?\/?) header-del X-RevenueCat-ETag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers(\/.*)?\/?) header-del x-revenuecat-etag
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers(\/.*)?\/?) header-del If-None-Match
+^https?:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers(\/.*)?\/?) header-del If-Modified-Since
 
 [Script]
-# 💛 RevenueCat — Xóa ETag Request Header
-RC_DeleteHeader = type=http-request, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers), script-path=https://raw.githubusercontent.com/K4Z3X0R/NguyenNgocAnhTu/master/Module/js/revenuecat_multi.js?v=3.2.6, timeout=60
+# Xóa header cache request
+locket_delete_header = type=http-request, pattern=^https:\/\/(api\.(revenuecat|rc-backup)\.com|firebaseremoteconfig\.googleapis\.com)\/.+, script-path=https://raw.githubusercontent.com/DDanhVn25/LOL/refs/heads/main/Locket_30s.js, timeout=60
 
-# 💛 RevenueCat — Kích hoạt Gold VIP
-RevenueCat_Multi = type=http-response, pattern=^https:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/K4Z3X0R/NguyenNgocAnhTu/master/Module/js/revenuecat_multi.js?v=3.2.6, requires-body=1, max-size=-1, timeout=60
-RevenueCat_Multi_Backup = type=http-response, pattern=^https:\/\/api\.rc-backup\.com\/.+\/(receipts$|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/K4Z3X0R/NguyenNgocAnhTu/master/Module/js/revenuecat_multi.js?v=3.2.6, requires-body=1, max-size=-1, timeout=60
+# RevenueCat Gold VIP
+locket_revenuecat = type=http-response, pattern=^https:\/\/api\.(revenuecat|rc-backup)\.com\/.+\/(receipts|subscribers\/[^/]+$), script-path=https://raw.githubusercontent.com/K4Z3X0R/NguyenNgocAnhTu/master/Module/js/revenuecat_multi.js?v=3.2.6, requires-body=true, max-size=-1, timeout=60
 
-# 💛 Locket Gold — Remote Config Rewrite (Video, Filter/Khung, Captions & Cache)
-Locket_30s_Req = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/DDanhVn25/LOL/refs/heads/main/Locket_30s.js, timeout=60
-Locket_30s = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/.*, script-path=https://raw.githubusercontent.com/DDanhVn25/LOL/refs/heads/main/Locket_30s.js, requires-body=1, max-size=-1, timeout=60
+# Firebase Remote Config (Video, Filter/Khung, Captions & Cache)
+locket_unlocked = type=http-response, pattern=^https:\/\/firebaseremoteconfig\.googleapis\.com\/.+, script-path=https://raw.githubusercontent.com/DDanhVn25/LOL/refs/heads/main/Locket_30s.js, requires-body=true, max-size=-1, timeout=60
+
+# AI Filter / Photobooth & Captions
+locket_filters = type=http-request, pattern=^https:\/\/(api\.locketcamera\.com|us-central1-locket-4252a\.cloudfunctions\.net)\/(?:[^?#]*\/)?(generateFilteredImage|generateCaption)(?:\?.*)?$, script-path=https://raw.githubusercontent.com/DDanhVn25/LOL/refs/heads/main/Locket_30s.js, requires-body=true, max-size=-1, timeout=120
 
 [MITM]
 enable = true
-hostname = %APPEND% api.revenuecat.com, api.rc-backup.com, firebaseremoteconfig.googleapis.com
-```[cite: 6]
-
-Nếu bạn có dùng thêm `RULE-SET` chặn quảng cáo (`Ads.list` / `Tracking.list`) hay `Banking_VN.list` thì báo mình để gắn lại đúng 2-3 dòng đó vào `[Rule]`.
+h2 = true
+ca-passphrase = G9RJHunc
+ca-p12 = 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
+hostname = %APPEND% api.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net, firebaseremoteconfig.googleapis.com, api.revenuecat.com, api.rc-backup.com
