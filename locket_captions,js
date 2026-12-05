@@ -2,7 +2,7 @@
 // Locket Filters & PhotoBooth Bridge
 // Endpoints: generateFilteredImage and generateCaption
 // Dùng cho: Loon / Quantumult X / Surge / Shadowrocket
-// Tác giả: @duyvinh09
+// Tác giả: fb.com/cat.xmx
 // Vui lòng khi chia sẽ hoặc lấy về, làm ơn để nguồn giúp mình. Mình cảm ơn
 // ============================================================
 var WORKER = "https://locketgold.dinhduyvinh.eu.org/generateFilteredImage";
